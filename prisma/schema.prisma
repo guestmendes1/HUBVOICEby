@@ -1,0 +1,281 @@
+// HubBR Database Schema
+// Prisma Schema for HubBR - Brazilian Communication Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// User & Authentication
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  provider      String    @default("google")
+  providerId    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  profile       Profile?
+  groupMembers  GroupMember[]
+  messages      Message[]
+  callParticipants CallParticipant[]
+  notifications Notification[]
+  sentInvitations Invitation[]   @relation("InvitationSender")
+  userSettings  UserSettings?
+  ownedGroups   Group[]   @relation("GroupOwner")
+  reactions     MessageReaction[]
+  typingIndicators TypingIndicator[]
+  Presence      Presence[]
+
+  @@index([email])
+}
+
+model Profile {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  displayName   String?
+  bio           String?
+  status        String    @default("online") // online, away, busy, invisible
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============================================
+// Groups & Channels
+// ============================================
+
+model Group {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  icon          String?
+  ownerId       String
+  inviteCode    String    @unique @default(uuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  owner         User      @relation("GroupOwner", fields: [ownerId], references: [id])
+  members       GroupMember[]
+  channels      Channel[]
+  invitations   Invitation[]
+
+  @@index([ownerId])
+  @@index([inviteCode])
+}
+
+model GroupMember {
+  id            String    @id @default(cuid())
+  userId        String
+  groupId       String
+  role          String    @default("member") // owner, admin, moderator, member
+  permissions   String    @default("{}") // JSON permissions
+  joinedAt      DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group         Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, groupId])
+  @@index([userId])
+  @@index([groupId])
+}
+
+model Channel {
+  id            String    @id @default(cuid())
+  groupId       String
+  name          String
+  type          String    @default("text") // text, voice
+  description   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  group         Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  messages      Message[]
+  meetSpaces    MeetSpace[]
+  callParticipants CallParticipant[]
+  typingIndicators TypingIndicator[]
+
+  @@index([groupId])
+}
+
+// ============================================
+// Messages
+// ============================================
+
+model Message {
+  id            String    @id @default(cuid())
+  channelId     String
+  userId        String
+  content       String
+  type          String    @default("text") // text, image, file
+  attachments   String    @default("[]") // JSON array of attachment URLs
+  replyToId     String?
+  editedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  channel       Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replyTo       Message?  @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies       Message[] @relation("MessageReplies")
+  reactions     MessageReaction[]
+
+  @@index([channelId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model MessageReaction {
+  id            String    @id @default(cuid())
+  messageId     String
+  userId        String
+  emoji         String
+  createdAt     DateTime  @default(now())
+
+  message       Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId, emoji])
+  @@index([messageId])
+}
+
+// ============================================
+// Calls & Google Meet
+// ============================================
+
+model MeetSpace {
+  id            String    @id @default(cuid())
+  channelId     String
+  meetUrl       String?
+  meetSpaceId   String?   // Google Meet Space ID
+  status        String    @default("active") // active, ended
+  createdBy     String
+  createdAt     DateTime  @default(now())
+  endedAt       DateTime?
+
+  channel       Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  participants  CallParticipant[]
+
+  @@index([channelId])
+  @@index([meetSpaceId])
+}
+
+model CallParticipant {
+  id            String    @id @default(cuid())
+  meetSpaceId   String
+  userId        String
+  channelId     String
+  isMuted       Boolean   @default(false)
+  isVideoOn     Boolean   @default(true)
+  isScreenSharing Boolean @default(false)
+  joinedAt      DateTime  @default(now())
+  leftAt        DateTime?
+
+  meetSpace     MeetSpace @relation(fields: [meetSpaceId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel       Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([meetSpaceId])
+  @@index([userId])
+  @@index([channelId])
+}
+
+// ============================================
+// Invitations
+// ============================================
+
+model Invitation {
+  id            String    @id @default(cuid())
+  groupId       String
+  code          String    @unique
+  createdById   String
+  uses          Int       @default(0)
+  maxUses       Int?
+  expiresAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  group         Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  creator       User      @relation("InvitationSender", fields: [createdById], references: [id])
+
+  @@index([code])
+  @@index([groupId])
+}
+
+// ============================================
+// Notifications
+// ============================================
+
+model Notification {
+  id            String    @id @default(cuid())
+  userId        String
+  type          String    // message, invitation, call, mention, group
+  title         String
+  content       String?
+  link          String?
+  read          Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, read])
+}
+
+// ============================================
+// User Settings
+// ============================================
+
+model UserSettings {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  theme         String    @default("dark") // dark, light
+  notifications Boolean   @default(true)
+  soundEnabled  Boolean   @default(true)
+  language      String    @default("pt-BR")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============================================
+// Real-time
+// ============================================
+
+model TypingIndicator {
+  id            String    @id @default(cuid())
+  userId        String
+  channelId     String
+  expiresAt     DateTime
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel       Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channelId])
+  @@index([channelId])
+}
+
+model Presence {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  status        String    @default("online") // online, away, busy
+  lastSeen      DateTime  @default(now())
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

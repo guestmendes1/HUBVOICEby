@@ -1,0 +1,273 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --hubbr-accent: #338bff;
+  --hubbr-accent-hover: #1b6af5;
+  --hubbr-bg: #0a0a0f;
+  --hubbr-surface: #12121a;
+  --hubbr-card: #1a1a26;
+  --hubbr-border: #2a2a3a;
+  --hubbr-hover: #252536;
+  --hubbr-text: #e4e4e7;
+  --hubbr-text-secondary: #a1a1aa;
+  --hubbr-success: #22c55e;
+  --hubbr-warning: #eab308;
+  --hubbr-danger: #ef4444;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--hubbr-bg);
+  color: var(--hubbr-text);
+  overflow: hidden;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #333344;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #444455;
+}
+
+::selection {
+  background-color: rgba(51, 139, 255, 0.3);
+  color: white;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--hubbr-accent);
+  outline-offset: 2px;
+}
+
+/* Gradient */
+.gradient-primary {
+  background: linear-gradient(135deg, #338bff 0%, #1454e1 100%);
+}
+
+/* Glass effect */
+.glass {
+  background: rgba(18, 18, 26, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(42, 42, 58, 0.5);
+}
+
+/* Glow */
+.glow { box-shadow: 0 0 20px rgba(51, 139, 255, 0.15); }
+.glow-hover:hover { box-shadow: 0 0 30px rgba(51, 139, 255, 0.25); }
+
+/* Status indicators */
+.status-online  { background-color: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.5); }
+.status-away    { background-color: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.5); }
+.status-busy    { background-color: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.5); }
+.status-offline { background-color: #6b7280; }
+
+/* Typing indicator */
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+.typing-dot { animation: typing 1.4s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Message hover */
+.message-hover { transition: background-color 0.15s ease; }
+.message-hover:hover { background-color: rgba(42, 42, 58, 0.3); }
+
+/* Voice channel pulse */
+@keyframes voice-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.voice-active { animation: voice-pulse 2s ease-in-out infinite; }
+
+/* ===== BUTTONS (plain CSS) ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+}
+.btn-primary {
+  background-color: #338bff;
+  color: #fff;
+}
+.btn-primary:hover { background-color: #1b6af5; }
+.btn-secondary {
+  background-color: var(--hubbr-card);
+  color: var(--hubbr-text);
+  border: 1px solid var(--hubbr-border);
+}
+.btn-secondary:hover { background-color: var(--hubbr-hover); }
+.btn-danger {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+.btn-danger:hover { background-color: rgba(239, 68, 68, 0.3); }
+
+/* ===== INPUT ===== */
+.input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--hubbr-card);
+  border: 1px solid var(--hubbr-border);
+  border-radius: 0.5rem;
+  color: var(--hubbr-text);
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+.input::placeholder { color: rgba(161, 161, 170, 0.5); }
+.input:focus {
+  outline: none;
+  border-color: rgba(51, 139, 255, 0.5);
+  box-shadow: 0 0 0 2px rgba(51, 139, 255, 0.15);
+}
+
+/* ===== CHANNEL ITEM ===== */
+.channel-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  color: var(--hubbr-text-secondary);
+  transition: all 0.15s;
+}
+.channel-item:hover {
+  color: var(--hubbr-text);
+  background-color: var(--hubbr-hover);
+}
+.channel-item.active {
+  background-color: var(--hubbr-hover);
+  color: var(--hubbr-text);
+}
+
+/* ===== GROUP ICON ===== */
+.group-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: var(--hubbr-card);
+  color: var(--hubbr-text-secondary);
+}
+.group-icon:hover {
+  border-radius: 0.75rem;
+  transform: scale(1.1);
+}
+.group-icon.active {
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 2px #338bff;
+}
+
+/* ===== MEMBER ITEM ===== */
+.member-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.member-item:hover { background-color: var(--hubbr-hover); }
+
+/* ===== CALL CONTROL ===== */
+.call-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+}
+.call-control:hover { transform: scale(1.1); }
+.call-control:active { transform: scale(0.95); }
+.call-control.active {
+  background-color: #338bff;
+  color: #fff;
+}
+.call-control.muted {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+/* ===== BADGE ===== */
+.badge {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  background-color: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 9999px;
+}
+
+/* Light mode */
+.light body, .light {
+  --hubbr-bg: #f8f9fa;
+  --hubbr-surface: #ffffff;
+  --hubbr-card: #f1f3f5;
+  --hubbr-border: #dee2e6;
+  --hubbr-hover: #e9ecef;
+  --hubbr-text: #212529;
+  --hubbr-text-secondary: #6c757d;
+}
+.light body {
+  background-color: var(--hubbr-bg);
+  color: var(--hubbr-text);
+}
+.light .glass {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(222, 226, 230, 0.5);
+}
